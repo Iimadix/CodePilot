@@ -1,24 +1,35 @@
 <?php 
     if (session_status() === PHP_SESSION_NONE) { session_start(); }
+    if (!isset($_SESSION['user']['id'])) {
+        header("Location: auth.php");
+        exit;
+    }
+
     require_once "php/config/connect.php";
 
-    $interviewId = $_GET['id'] ?? 0;
+    $interviewId = intval($_GET['id'] ?? 0);
+    $userId = intval($_SESSION['user']['id']);
     
     $query = "SELECT i.*, l.title as lang_title, r.title as route_title 
               FROM interviews i 
               JOIN languages l ON i.language_id = l.id 
               JOIN routes r ON i.route_id = r.id
               WHERE i.id = ? AND i.user_id = ?";
-            $stmt = mysqli_prepare($conn, $query);
-            mysqli_stmt_bind_param($stmt, "ii", $interviewId, $_SESSION['user']['id']);
-            mysqli_stmt_execute($stmt);
-            $result = mysqli_stmt_get_result($stmt);
-            $interview = mysqli_fetch_assoc($result);
+    $stmt = mysqli_prepare($conn, $query);
+    mysqli_stmt_bind_param($stmt, "ii", $interviewId, $userId);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $interview = mysqli_fetch_assoc($result);
 
-            if (!$interview) {
-                header("Location: interview.php"); 
-                exit;
-            }
+    if (!$interview) {
+        header("Location: interview.php"); 
+        exit;
+    }
+
+    if ($interview['status'] === 'completed') {
+        header("Location: results.php?id=" . $interviewId);
+        exit;
+    }
 
     $page_title = "Собеседование - " . $interview['lang_title'];
     $extra_css = "teststyle.css";
@@ -29,13 +40,22 @@
     <div class="test-wrapper">
         <div class="test-header">
             <div class="test-info">
-                <span class="badge"><?php echo $interview['route_title']; ?></span>
-                <span class="badge"><?php echo $interview['lang_title']; ?></span>
+                <span class="badge"><?php echo htmlspecialchars($interview['route_title']); ?></span>
+                <span class="badge badge-mono"><?php echo htmlspecialchars($interview['lang_title']); ?></span>
             </div>
-            <div class="timer" id="test-timer">00:00</div>
+            <div class="test-meta-right">
+                <span class="progress-info">
+                    <span id="current-num">1</span> / <span id="total-num"><?php echo $interview['total_questions']; ?></span>
+                </span>
+                <div class="timer" id="test-timer">00:00</div>
+            </div>
+        </div>
+
+        <div class="test-progress-track">
+            <div class="test-progress-fill" id="q-progress-fill" style="width: <?php echo round(100 / max(1, intval($interview['total_questions']))); ?>%;"></div>
         </div>
         
-        <div id="error-box" class="error-message" style="display: none; margin-bottom: 20px;"></div>
+        <div id="error-box" class="error-message" style="display: none;"></div>
         
         <div id="question-container" class="q-card main-card">
             <div class="loader">Загрузка вопроса...</div>
@@ -43,9 +63,6 @@
 
         <div class="test-footer">
             <button class="nav-btn prev" id="prev-btn" onclick="prevQuestion()" disabled>← Назад</button>
-            <div class="progress-info">
-                Вопрос <span id="current-num">1</span> из <span id="total-num"><?php echo $interview['total_questions']; ?></span>
-            </div>
             <button class="nav-btn next" id="next-btn" onclick="nextQuestion()">Далее →</button>
         </div>
     </div>
@@ -53,7 +70,7 @@
 
 <script>
     const interviewId = <?php echo $interviewId; ?>;
-    const totalQuestions = <?php echo $interview['total_questions']; ?>;
+    const totalQuestions = <?php echo intval($interview['total_questions']); ?>;
     let currentOrder = 1;
     let seconds = 0;
 
@@ -75,7 +92,7 @@
 
     async function loadQuestion(order) {
         const container = document.getElementById('question-container');
-        container.innerHTML = '<div class="loader">Загрузка вопроса...</div>';
+        container.style.pointerEvents = 'none';
         
         try {
             const response = await fetch(`php/auth/get_question.php?interview_id=${interviewId}&order=${order}`);
@@ -83,10 +100,10 @@
 
             if (!data.success) {
                 container.innerHTML = `
-                    <div style="text-align:center; padding: 50px;">
-                        <h3 style="color:#D93025;">Ошибка</h3>
-                        <p style="color:#8A94A6;">${data.message || 'Не удалось загрузить вопрос'}</p>
-                        <a href="interview.php" style="color:#387FF5; text-decoration:none; font-weight:600;">Вернуться</a>
+                    <div class="loader-err">
+                        <h3>Ошибка</h3>
+                        <p>${data.message || 'Не удалось загрузить вопрос'}</p>
+                        <a href="interview.php">Вернуться</a>
                     </div>`;
                 return;
             }
@@ -100,7 +117,7 @@
                         <h2>${data.question}</h2>
                         <span class="difficulty-badge ${diffClass}">${diffText}</span>
                     </div>
-                    <p style="font-size:13px; color:#8A94A6;">
+                    <p class="q-subhint">
                         ${data.multiple ? 'Выберите один или несколько вариантов' : 'Выберите один вариант'}
                     </p>
                 </div>
@@ -117,11 +134,14 @@
             `;
 
             document.getElementById('current-num').innerText = order;
+            document.getElementById('q-progress-fill').style.width = Math.round((order / totalQuestions) * 100) + '%';
             document.getElementById('prev-btn').disabled = (order === 1);
-            document.getElementById('next-btn').innerText = (order === totalQuestions) ? 'Завершить собеседование' : 'Далее →';
+            document.getElementById('next-btn').innerText = (order === totalQuestions) ? 'Завершить собеседование →' : 'Далее →';
             currentOrder = order;
         } catch (e) {
-            container.innerHTML = '<div class="loader" style="color:#D93025;">Ошибка связи с сервером</div>';
+            container.innerHTML = '<div class="loader" style="color:var(--danger);">Ошибка связи с сервером</div>';
+        } finally {
+            container.style.pointerEvents = 'auto';
         }
     }
 

@@ -1,4 +1,10 @@
 <?php 
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
+    if (!isset($_SESSION['user']['id'])) {
+        header("Location: auth.php");
+        exit;
+    }
+
     $page_title = "CodePilot - Настройки";
     $extra_css = "profilestyle.css";
     require_once "components/header.php"; 
@@ -11,9 +17,9 @@
                 <img id="p-avatar" src="images/avatars/1.png" alt="Avatar">
             </div>
             <h2 id="p-name">Настройки</h2>
-            <p style="font-size: 14px; color: #666; margin-bottom: 20px;">Редактирование профиля</p>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">Редактирование профиля</p>
             
-            <a href="profile.php" class="save-btn" style="background: #EEF4FF; color: #387FF5; text-decoration: none; display: block; width: 100%; margin-bottom: 12px; text-align: center;">
+            <a href="profile.php" class="profile-link-btn">
                 Мой профиль
             </a>
             
@@ -108,7 +114,7 @@
                 </div>
 
                 <div style="margin-top: 30px;">
-                    <button class="save-btn" style="background: #4B5162;" onclick="changePassword()" id="pass-btn">Обновить пароль</button>
+                    <button class="save-btn save-btn-secondary" onclick="changePassword()" id="pass-btn">Обновить пароль</button>
                 </div>
             </section>
         </div>
@@ -201,7 +207,6 @@ async function saveSettings() {
     }
 }
 
-
 async function changePassword() {
     const oldPass = document.getElementById('old-pass').value;
     const newPass = document.getElementById('new-pass').value;
@@ -255,3 +260,4 @@ async function changePassword() {
 loadSettings();
 </script>
 
+<?php require_once "components/footer.php"; ?>

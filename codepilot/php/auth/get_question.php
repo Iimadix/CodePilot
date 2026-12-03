@@ -2,9 +2,15 @@
 require_once "header_helper.php"; 
 require_once "../config/connect.php";
 
+if (!isset($_SESSION['user']['id'])) {
+    http_response_code(401);
+    echo json_encode(["success" => false, "message" => "Авторизация обязательна"]);
+    exit;
+}
+
 $interviewId = intval($_GET['interview_id'] ?? 0); 
 $order = intval($_GET['order'] ?? 1); 
-$userId = $_SESSION['user']['id'];
+$userId = intval($_SESSION['user']['id']);
 
 $checkQuery = "SELECT id FROM interviews WHERE id = ? AND user_id = ?";
 $stmtCheck = mysqli_prepare($conn, $checkQuery);

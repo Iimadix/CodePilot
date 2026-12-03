@@ -26,8 +26,10 @@ if (!$user || !password_verify($password, $user["password"])) {
 $_SESSION["user"] = [
     "id" => $user["id"],
     "login" => $user["login"],
+    "nickname" => $user["nickname"],
     "email" => $user["email"],
-    "image_id" => $user["image_id"]
+    "image_id" => $user["image_id"],
+    "role" => $user["role"] ?? "user"
 ];
 
 echo json_encode(["success" => true, "user" => $_SESSION["user"]]);

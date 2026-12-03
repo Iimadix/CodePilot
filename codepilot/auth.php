@@ -12,10 +12,33 @@ if (isset($_SESSION['user'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodePilot - Авторизация</title>
 
-    <link rel="stylesheet" href="authstyle.css">
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+
+    <link rel="stylesheet" href="authstyle.css?v=<?php echo @filemtime('authstyle.css') ?: 1; ?>">
     <link rel="icon" href="images/favicon.svg" type="image/x-icon">
 </head>
 <body>
+
+<button class="auth-theme-toggle" id="auth-theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему">
+    <svg class="theme-icon--moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+    <svg class="theme-icon--sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+</button>
 
 <div class="auth-container">
 
@@ -72,11 +95,24 @@ if (isset($_SESSION['user'])) {
 </div>
 
 <script>
+    const authThemeBtn = document.getElementById('auth-theme-toggle');
+    if (authThemeBtn) {
+        authThemeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+    }
 
     document.querySelectorAll('input').forEach(input => {
-    input.addEventListener('input', () => {
-        document.getElementById('error-box').style.display = 'none';
-    });
+        input.addEventListener('input', () => {
+            document.getElementById('error-box').style.display = 'none';
+        });
     });
 
     function toggleForms() {

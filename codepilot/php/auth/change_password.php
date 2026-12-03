@@ -3,29 +3,33 @@ require_once "header_helper.php";
 require_once "../config/connect.php";
 
 if (!isset($_SESSION['user']['id'])) {
-    echo json_encode(["success" => false, "message" => "Доступ запрещен"]);
+    http_response_code(401);
+    echo json_encode(["success" => false, "message" => "Доступ запрещен"], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
 $data = json_decode(file_get_contents("php://input"), true);
-$userId = $_SESSION['user']['id'];
+$userId = intval($_SESSION['user']['id']);
 $oldPass = $data['oldPass'] ?? '';
 $newPass = $data['newPass'] ?? '';
 
 if (empty($oldPass) || empty($newPass)) {
-    echo json_encode(["success" => false, "message" => "Заполните все поля"]);
+    echo json_encode(["success" => false, "message" => "Заполните все поля"], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-$query = "SELECT password FROM users WHERE id = ?";
-$stmt = mysqli_prepare($conn, $query);
+if (mb_strlen($newPass) < 6) {
+    echo json_encode(["success" => false, "message" => "Новый пароль должен быть не менее 6 символов"], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$stmt = mysqli_prepare($conn, "SELECT password FROM users WHERE id = ?");
 mysqli_stmt_bind_param($stmt, "i", $userId);
 mysqli_stmt_execute($stmt);
-$res = mysqli_stmt_get_result($stmt);
-$user = mysqli_fetch_assoc($res);
+$user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
-if (!password_verify($oldPass, $user['password'])) {
-    echo json_encode(["success" => false, "message" => "Текущий пароль введен неверно"]);
+if (!$user || !password_verify($oldPass, $user['password'])) {
+    echo json_encode(["success" => false, "message" => "Текущий пароль введен неверно"], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -37,5 +41,5 @@ mysqli_stmt_bind_param($update, "si", $newHash, $userId);
 if (mysqli_stmt_execute($update)) {
     echo json_encode(["success" => true]);
 } else {
-    echo json_encode(["success" => false, "message" => "Ошибка при сохранении в базу данных"]);
+    echo json_encode(["success" => false, "message" => "Ошибка при сохранении в базу данных"], JSON_UNESCAPED_UNICODE);
 }

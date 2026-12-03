@@ -3,6 +3,7 @@ require_once "header_helper.php";
 require_once "../config/connect.php";
 
 if (!isset($_SESSION['user']['id'])) {
+    http_response_code(401);
     echo json_encode(["success" => false, "message" => "Авторизация обязательна"]);
     exit;
 }
@@ -11,13 +12,25 @@ $data = json_decode(file_get_contents("php://input"), true);
 $interviewId = intval($data['interview_id'] ?? 0);
 $order = intval($data['order'] ?? 0);
 $answerIds = $data['answer_ids'] ?? [];
-$userId = $_SESSION['user']['id'];
+$userId = intval($_SESSION['user']['id']);
 
-$checkOwner = mysqli_prepare($conn, "SELECT id FROM interviews WHERE id = ? AND user_id = ?");
+if (!is_array($answerIds) || empty($answerIds)) {
+    echo json_encode(["success" => false, "message" => "Выберите ответ"]);
+    exit;
+}
+
+$checkOwner = mysqli_prepare($conn, "SELECT status FROM interviews WHERE id = ? AND user_id = ?");
 mysqli_stmt_bind_param($checkOwner, "ii", $interviewId, $userId);
 mysqli_stmt_execute($checkOwner);
-if (mysqli_num_rows(mysqli_stmt_get_result($checkOwner)) === 0) {
+$interviewRow = mysqli_fetch_assoc(mysqli_stmt_get_result($checkOwner));
+
+if (!$interviewRow) {
     echo json_encode(["success" => false, "message" => "Доступ запрещен"]);
+    exit;
+}
+
+if ($interviewRow['status'] === 'completed') {
+    echo json_encode(["success" => false, "message" => "Собеседование уже завершено"]);
     exit;
 }
 
@@ -33,23 +46,26 @@ if (!$qRow) {
     exit;
 }
 
-$questionId = $qRow['question_id'];
+$questionId = intval($qRow['question_id']);
 
 $del = mysqli_prepare($conn, "DELETE FROM interview_answers WHERE interview_id = ? AND question_id = ?");
 mysqli_stmt_bind_param($del, "ii", $interviewId, $questionId);
 mysqli_stmt_execute($del);
 
-foreach ($answerIds as $ansId) {
-    $ansId = intval($ansId);
-    
-    $check = mysqli_prepare($conn, "SELECT is_correct FROM question_answers WHERE id = ?");
-    mysqli_stmt_bind_param($check, "i", $ansId);
-    mysqli_stmt_execute($check);
-    $isCorrect = mysqli_fetch_assoc(mysqli_stmt_get_result($check))['is_correct'] ?? 0;
+$uniqueAnswerIds = array_unique(array_map('intval', $answerIds));
 
-    $ins = mysqli_prepare($conn, "INSERT INTO interview_answers (interview_id, question_id, answer_id, is_correct) VALUES (?, ?, ?, ?)");
-    mysqli_stmt_bind_param($ins, "iiii", $interviewId, $questionId, $ansId, $isCorrect);
-    mysqli_stmt_execute($ins);
+foreach ($uniqueAnswerIds as $ansId) {
+    $check = mysqli_prepare($conn, "SELECT is_correct FROM question_answers WHERE id = ? AND question_id = ?");
+    mysqli_stmt_bind_param($check, "ii", $ansId, $questionId);
+    mysqli_stmt_execute($check);
+    $ansRow = mysqli_fetch_assoc(mysqli_stmt_get_result($check));
+
+    if ($ansRow) {
+        $isCorrect = intval($ansRow['is_correct']);
+        $ins = mysqli_prepare($conn, "INSERT INTO interview_answers (interview_id, question_id, answer_id, is_correct) VALUES (?, ?, ?, ?)");
+        mysqli_stmt_bind_param($ins, "iiii", $interviewId, $questionId, $ansId, $isCorrect);
+        mysqli_stmt_execute($ins);
+    }
 }
 
 $upd = mysqli_prepare($conn, "UPDATE interviews SET current_question_index = ? WHERE id = ?");

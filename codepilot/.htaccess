@@ -1,2 +1,4 @@
+AddType application/wasm .wasm
+
 RewriteEngine On
 RewriteRule ^profile/([a-zA-Z0-9_-]+)$ profile.php?u=$1 [L,QSA]

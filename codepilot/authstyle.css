@@ -1,140 +1,235 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root {
+    --bg-page: #F7F9FF;
+    --bg-card: #FFFFFF;
+    --bg-input: #F8FAFF;
+    --text-primary: #141824;
+    --text-secondary: #647087;
+    --text-placeholder: #94A3B8;
+    --border-input: #E4EBF7;
+    --border-card: #E4EBF7;
+    --accent: #387FF5;
+    --accent-hover: #2568DC;
+    --danger: #D93025;
+    --danger-bg: #FFF1F0;
+    --danger-border: #FFD4D2;
+    --card-shadow: 0 18px 42px rgba(56, 127, 245, 0.1);
+}
+
+[data-theme="dark"] {
+    --bg-page: #0A0F1C;
+    --bg-card: #111827;
+    --bg-input: #0D1422;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-placeholder: #64748B;
+    --border-input: #1E293B;
+    --border-card: #1E293B;
+    --accent: #3B82F6;
+    --accent-hover: #2563EB;
+    --danger: #F87171;
+    --danger-bg: rgba(239, 68, 68, 0.12);
+    --danger-border: rgba(239, 68, 68, 0.3);
+    --card-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+}
 
 * {
     padding: 0; 
     margin: 0; 
-    box-sizing: 
-    border-box;
-    font-family: "Inter", sans-serif;
+    box-sizing: border-box;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
+    position: relative;
     display: flex;
     align-items: center; 
     justify-content: center;
     min-height: 100vh; 
-    background-color: #f4f7ff;
+    background-color: var(--bg-page);
     padding: 20px;
+    transition: background-color 0.25s ease;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 720px;
+    height: 420px;
+    background: radial-gradient(ellipse at center, rgba(56, 127, 245, 0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.auth-theme-toggle {
+    position: fixed;
+    top: 22px;
+    right: 22px;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    border: 1px solid var(--border-input);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: 0.2s ease;
+    box-shadow: var(--card-shadow);
+}
+
+.auth-theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.auth-theme-toggle .theme-icon--sun {
+    display: none;
+}
+
+[data-theme="dark"] .auth-theme-toggle .theme-icon--moon {
+    display: none;
+}
+
+[data-theme="dark"] .auth-theme-toggle .theme-icon--sun {
+    display: block;
 }
 
 .auth-container {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    max-width: 400px; 
+    max-width: 410px; 
     display: flex; 
     flex-direction: column; 
     align-items: center;
 }
 
 .auth-logo { 
-	margin-bottom: 25px;
+    margin-bottom: 22px;
 }
 
 .auth-logo img { 
-	height: 40px;
+    height: 36px;
 }
 
 .auth-card {
-    background: white;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
     width: 100%;
-    padding: 40px;
-    border-radius: 28px;
-    box-shadow: 0 15px 35px #387FF51A;
+    padding: 36px 34px;
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
 }
 
-h1 { font-size: 24px;
-	color: #1C1F25;
-	text-align: center;
-	margin-bottom: 8px;
+h1 { 
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 8px;
 }
 
 .subtitle { 
-	font-size: 14px; 
-	color: #4B5162; 
-	text-align: center; 
-	margin-bottom: 30px;
+    font-size: 14px; 
+    color: var(--text-secondary); 
+    text-align: center; 
+    margin-bottom: 28px;
 }
 
 .error-message {
-    background: #FFF0F0; 
-    color: #D93025; 
-    padding: 12px;
-    border-radius: 12px; 
+    background: var(--danger-bg); 
+    color: var(--danger); 
+    padding: 12px 14px;
+    border-radius: 11px; 
     font-size: 13px; 
-    margin-bottom: 20px;
+    font-weight: 600;
+    margin-bottom: 18px;
     text-align: center; 
     display: none;
-    border: 1px solid #FFD2D2;
+    border: 1px solid var(--danger-border);
 }
 
 .input-group {
     position: relative;
-    margin-bottom: 18px; 
+    margin-bottom: 16px; 
 }
 
 .input-group input {
     width: 100%;
-    padding: 14px 16px;
-    border: 1px solid #E0E4EC;
-    border-radius: 12px;
-    font-size: 15px;
+    padding: 13px 15px;
+    border: 1px solid var(--border-input);
+    border-radius: 11px;
+    font-size: 14.5px;
     outline: none;
-    background: #F9FBFF;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .input-group label {
     position: absolute;
-    left: 16px;
+    left: 15px;
     top: 50%;
     transform: translateY(-50%);
-    color: #9BA3AF;
+    color: var(--text-placeholder);
+    font-size: 14px;
     pointer-events: none;
-    transition: 0.2s;
+    transition: 0.18s ease;
 }
 
 .input-group input:focus + label,
 .input-group input:not(:placeholder-shown) + label {
-    top: -10px; 
-    left: 10px; 
-    font-size: 12px;
-    background: white;
-    padding: 0 5px;
-    color: #387FF5; 
+    top: -9px; 
+    left: 11px; 
+    font-size: 11.5px;
+    background: var(--bg-card);
+    padding: 0 6px;
+    color: var(--accent); 
     font-weight: 600;
 }
 
 .input-group input:focus { 
-	border-color: #387FF5; 
-	background: white;
+    border-color: var(--accent); 
+    background: var(--bg-card);
+    box-shadow: 0 0 0 3px rgba(56, 127, 245, 0.12);
 }
 
 .auth-btn {
     width: 100%; 
-    background: #387FF5; 
+    background: var(--accent); 
     color: white; 
     border: none;
-    padding: 14px; 
-    border-radius: 12px; 
-    font-size: 16px; 
+    padding: 13px; 
+    border-radius: 11px; 
+    font-size: 15px; 
     font-weight: 600;
     cursor: pointer; 
-    transition: 0.3s; 
-    margin-top: 5px;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); 
+    margin-top: 6px;
 }
 
 .auth-btn:hover { 
-	background: #2D6CD1; 
-	box-shadow: 0 5px 15px #387FF54D; 
+    background: var(--accent-hover); 
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(56, 127, 245, 0.26); 
 }
 
 .toggle-text {
-   text-align: center; 
-   margin-top: 25px;
-   font-size: 14px;
-   color: #4B5162; 
+    text-align: center; 
+    margin-top: 22px;
+    font-size: 13.5px;
+    color: var(--text-secondary); 
 }
 
 .toggle-text a {
-	color: #387FF5;
-	text-decoration: none;
-	font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
 }

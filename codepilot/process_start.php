@@ -1,5 +1,5 @@
 <?php
-require_once "php/auth/header_helper.php";
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once "php/config/connect.php";
 
 $userId = $_SESSION['user']['id'] ?? null;
@@ -8,10 +8,11 @@ if (!$userId) {
     header("Location: auth.php"); 
     exit; 
 }
+$userId = intval($userId);
 
-$routeId = $_GET['r'] ?? 0;
-$langId = $_GET['l'] ?? 0;
-$levelId = $_GET['lv'] ?? 0;
+$routeId = intval($_GET['r'] ?? 0);
+$langId = intval($_GET['l'] ?? 0);
+$levelId = intval($_GET['lv'] ?? 0);
 
 $limitQuery = mysqli_prepare($conn, "SELECT COUNT(*) as total FROM interviews WHERE user_id = ?");
 mysqli_stmt_bind_param($limitQuery, "i", $userId);
@@ -24,19 +25,36 @@ if ($countData['total'] >= 10) {
     exit;
 }
 
-$query = "SELECT id, question FROM questions 
-          WHERE route_id = ? AND language_id = ? AND experience_level_id = ? AND is_active = 1 
-          ORDER BY RAND() LIMIT 10";
+// 1. Сначала гарантированно выбираем 1 случайный вопрос с мультивыбором
+$multiQuery = "SELECT id, question FROM questions 
+               WHERE route_id = ? AND language_id = ? AND experience_level_id = ? AND is_active = 1 AND multiple_answers = 1
+               ORDER BY RAND() LIMIT 1";
+$stmtMulti = mysqli_prepare($conn, $multiQuery);
+mysqli_stmt_bind_param($stmtMulti, "iii", $routeId, $langId, $levelId);
+mysqli_stmt_execute($stmtMulti);
+$multiQuestions = mysqli_fetch_all(mysqli_stmt_get_result($stmtMulti), MYSQLI_ASSOC);
 
-$stmt = mysqli_prepare($conn, $query);
-mysqli_stmt_bind_param($stmt, "iii", $routeId, $langId, $levelId);
-mysqli_stmt_execute($stmt);
-$res = mysqli_stmt_get_result($stmt);
-$questions = mysqli_fetch_all($res, MYSQLI_ASSOC);
+$questions = $multiQuestions;
+$excludeId = !empty($multiQuestions) ? intval($multiQuestions[0]['id']) : 0;
+$needMore = 10 - count($questions);
+
+// 2. Добираем остальные случайные вопросы (до 10 всего)
+$restQuery = "SELECT id, question FROM questions 
+              WHERE route_id = ? AND language_id = ? AND experience_level_id = ? AND is_active = 1 AND id != ?
+              ORDER BY RAND() LIMIT ?";
+$stmtRest = mysqli_prepare($conn, $restQuery);
+mysqli_stmt_bind_param($stmtRest, "iiiii", $routeId, $langId, $levelId, $excludeId, $needMore);
+mysqli_stmt_execute($stmtRest);
+$restQuestions = mysqli_fetch_all(mysqli_stmt_get_result($stmtRest), MYSQLI_ASSOC);
+
+$questions = array_merge($questions, $restQuestions);
 
 if (count($questions) < 1) {
-    die("К сожалению, в этой категории еще нет вопросов. Попробуйте другую!");
+    header("Location: interview.php?error=empty");
+    exit;
 }
+
+shuffle($questions);
 
 $totalQuestions = count($questions);
 $createInterview = mysqli_prepare($conn, "INSERT INTO interviews (user_id, route_id, language_id, experience_level_id, total_questions) VALUES (?, ?, ?, ?, ?)");

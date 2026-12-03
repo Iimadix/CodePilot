@@ -75,6 +75,8 @@ async function loadLanguages(routeId) {
     const step2 = document.getElementById('step-2');
     listContainer.classList.add('loading');
 
+    const codeIcon = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
+
     try {
         const response = await fetch(`php/auth/get_languages_by_route.php?route_id=${routeId}`);
         const languages = await response.json();
@@ -83,12 +85,13 @@ async function loadLanguages(routeId) {
         document.querySelector('#step-2 .setup-cards').classList.remove('has-selected');
 
         languages.forEach(lang => {
-            listContainer.innerHTML += `
-                <div class="setup-card" data-type="language" data-id="${lang.id}">
-                    <div class="card-icon">💻</div>
-                    <h3>${lang.title}</h3>
-                </div>
-            `;
+            const card = document.createElement('div');
+            card.className = 'setup-card';
+            card.dataset.type = 'language';
+            card.dataset.id = lang.id;
+            card.innerHTML = `<div class="card-icon">${codeIcon}</div><h3></h3>`;
+            card.querySelector('h3').innerText = lang.title;
+            listContainer.appendChild(card);
         });
         
         listContainer.classList.remove('loading');

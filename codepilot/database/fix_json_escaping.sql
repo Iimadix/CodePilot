@@ -1,0 +1,30 @@
+-- Чиним примеры в алгоритмических задачах (двойное экранирование для MySQL)
+UPDATE `coding_tasks` SET `examples_json` = '[{"input":"s = \\"A man, a plan, a canal: Panama\\"","output":"true","explain":"После очистки: \\"amanaplanacanalpanama\\""},{"input":"s = \\"race a car\\"","output":"false"}]' WHERE `id` = 2;
+UPDATE `coding_tasks` SET `examples_json` = '[{"input":"strs = [\\"eat\\", \\"tea\\", \\"tan\\", \\"ate\\", \\"nat\\", \\"bat\\"]","output":"[[\\"ate\\", \\"eat\\", \\"tea\\"], [\\"bat\\"], [\\"nat\\", \\"tan\\"]]"},{"input":"strs = [\\"\\"]","output":"[[\\"\\"]]"}]' WHERE `id` = 10;
+UPDATE `coding_tasks` SET `examples_json` = '[{"input":"s = \\"abcabcbb\\"","output":"3","explain":"Ответ \\"abc\\", длина 3"},{"input":"s = \\"bbbbb\\"","output":"1"}]' WHERE `id` = 13;
+UPDATE `coding_tasks` SET `examples_json` = '[{"input":"word1 = \\"horse\\", word2 = \\"ros\\"","output":"3"},{"input":"word1 = \\"intention\\", word2 = \\"execution\\"","output":"5"}]' WHERE `id` = 19;
+
+-- Чиним подсказки у задач 31 и 32
+UPDATE `coding_tasks` SET `hints_json` = '["Не заменяйте article обычным div — проверка ищет именно тег article.news-card.","У тега <time> обязательно укажите datetime, например datetime=\\"2026-05-20\\"."]' WHERE `id` = 31;
+UPDATE `coding_tasks` SET `hints_json` = '["Связь делается через одинаковые значения for=\\"...\\" на label и id=\\"...\\" на input.","Не забудьте type=\\"email\\" и required на поле ввода."]' WHERE `id` = 32;
+
+-- Чиним стартовый код HTML/CSS для задач 31..40
+UPDATE `coding_task_templates` SET `starter_code` = '{"html":"<article class=\\"news-card\\">\\n  <!-- Добавьте h2, p, time[datetime] и a[href] -->\\n</article>","css":".news-card {\\n  padding: 20px;\\n  border: 1px solid #d6e4ff;\\n  border-radius: 14px;\\n  font-family: sans-serif;\\n}\\n"}' WHERE `task_id` = 31 AND `language_code` = 'web';
+
+UPDATE `coding_task_templates` SET `starter_code` = '{"html":"<form class=\\"login-form\\">\\n  <!-- Добавьте связанные label и input[type=email][required], а также button[type=submit] -->\\n</form>","css":".login-form {\\n  display: flex;\\n  flex-direction: column;\\n  gap: 10px;\\n  max-width: 300px;\\n  font-family: sans-serif;\\n}\\n"}' WHERE `task_id` = 32 AND `language_code` = 'web';
+
+UPDATE `coding_task_templates` SET `starter_code` = '{"html":"<nav class=\\"navbar\\">\\n  <a href=\\"#\\">Главная</a>\\n  <a href=\\"#\\">Задачи</a>\\n  <a href=\\"#\\">Профиль</a>\\n</nav>","css":".navbar {\\n  padding: 12px 16px;\\n  background: #f4f7ff;\\n  border-radius: 12px;\\n}\\n.navbar a {\\n  text-decoration: none;\\n  color: #1c1f25;\\n  font-family: sans-serif;\\n}\\n"}' WHERE `task_id` = 33 AND `language_code` = 'web';
+
+UPDATE `coding_task_templates` SET `starter_code` = '{"html":"<div class=\\"stage\\">\\n  <div class=\\"box\\"></div>\\n</div>","css":".stage {\\n  width: 100%;\\n  height: 220px;\\n  border: 2px dashed #94a3b8;\\n  border-radius: 14px;\\n}\\n.box {\\n  width: 80px;\\n  height: 80px;\\n  background: #387FF5;\\n  border-radius: 12px;\\n}\\n"}' WHERE `task_id` = 34 AND `language_code` = 'web';
+
+UPDATE `coding_task_templates` SET `starter_code` = '{"html":"<div class=\\"avatar-wrap\\">\\n  <div class=\\"avatar\\">CP</div>\\n  <span class=\\"status-dot\\"></span>\\n</div>","css":".avatar-wrap {\\n  width: 96px;\\n  height: 96px;\\n  margin: 20px;\\n}\\n.avatar {\\n  width: 100%;\\n  height: 100%;\\n  border-radius: 50%;\\n  background: #387FF5;\\n  color: #fff;\\n  display: flex;\\n  align-items: center;\\n  justify-content: center;\\n  font-family: sans-serif;\\n  font-weight: bold;\\n}\\n.status-dot {\\n  width: 18px;\\n  height: 18px;\\n  background: #22c55e;\\n  border: 3px solid #fff;\\n}\\n"}' WHERE `task_id` = 35 AND `language_code` = 'web';
+
+UPDATE `coding_task_templates` SET `starter_code` = '{"html":"<div class=\\"products-grid\\">\\n  <div class=\\"product-card\\">Товар 1</div>\\n  <div class=\\"product-card\\">Товар 2</div>\\n  <div class=\\"product-card\\">Товар 3</div>\\n</div>","css":".products-grid {\\n  padding: 12px;\\n}\\n.product-card {\\n  padding: 20px;\\n  background: #eef4ff;\\n  border-radius: 12px;\\n  font-family: sans-serif;\\n  text-align: center;\\n}\\n"}' WHERE `task_id` = 36 AND `language_code` = 'web';
+
+UPDATE `coding_task_templates` SET `starter_code` = '{"html":"<button class=\\"cta-btn\\">Отправить решение</button>","css":".cta-btn {\\n  background: #387FF5;\\n  color: #ffffff;\\n  border: none;\\n  font-size: 15px;\\n  font-weight: 600;\\n}\\n"}' WHERE `task_id` = 37 AND `language_code` = 'web';
+
+UPDATE `coding_task_templates` SET `starter_code` = '{"html":"<div class=\\"layout\\">\\n  <aside class=\\"sidebar\\">Меню</aside>\\n  <main class=\\"content\\">Основной контент</main>\\n</div>","css":".layout {\\n  min-height: 180px;\\n  font-family: sans-serif;\\n}\\n.sidebar {\\n  background: #eef4ff;\\n  padding: 16px;\\n  border-radius: 12px;\\n}\\n.content {\\n  background: #f8fafc;\\n  border: 1px solid #e2e8f0;\\n  padding: 16px;\\n  border-radius: 12px;\\n}\\n"}' WHERE `task_id` = 38 AND `language_code` = 'web';
+
+UPDATE `coding_task_templates` SET `starter_code` = '{"html":"<div class=\\"page-wrap\\">\\n  <header class=\\"sticky-nav\\">Навигация</header>\\n  <div style=\\"height: 600px; padding: 16px;\\">Контент страницы...</div>\\n</div>","css":".page-wrap {\\n  width: 100%;\\n  font-family: sans-serif;\\n}\\n.sticky-nav {\\n  background: #387FF5;\\n  color: #fff;\\n  padding: 14px 20px;\\n  box-sizing: border-box;\\n}\\n"}' WHERE `task_id` = 39 AND `language_code` = 'web';
+
+UPDATE `coding_task_templates` SET `starter_code` = '{"html":"<div class=\\"media-grid\\">\\n  <div class=\\"media-box\\">Превью 1</div>\\n  <div class=\\"media-box\\">Превью 2</div>\\n</div>","css":".media-grid {\\n  padding: 10px;\\n}\\n.media-box {\\n  background: #1e293b;\\n  color: #fff;\\n  display: flex;\\n  align-items: center;\\n  justify-content: center;\\n  font-family: sans-serif;\\n}\\n"}' WHERE `task_id` = 40 AND `language_code` = 'web';
